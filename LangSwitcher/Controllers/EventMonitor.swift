@@ -253,14 +253,20 @@ class EventMonitor {
                                     EventMonitor.shared.clearTypingBuffer()
                                 }
                                 else {
-                                    let charToAppend: Character? = EventMonitor.charKeyMap[UInt16(keyCode)] ?? {
+                                    let baseChar: Character? = EventMonitor.charKeyMap[UInt16(keyCode)] ?? {
                                         if let nsEvent = NSEvent(cgEvent: event), let chars = nsEvent.characters, let first = chars.first {
                                             return first
                                         }
                                         return nil
                                     }()
 
-                                    if let char = charToAppend {
+                                    if let rawChar = baseChar {
+                                        // Shift 키가 눌린 상태면 영문자를 대문자로 변환해 쌍자음(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ) 및 이중모음(ㅒ, ㅖ) 인식
+                                        let isShiftPressed = flags.contains(.maskShift)
+                                        let char: Character = (isShiftPressed && rawChar.isLetter)
+                                            ? Character(rawChar.uppercased())
+                                            : rawChar
+
                                         if char.isLetter || char.isNumber || char.isPunctuation || char == ";" {
                                             EventMonitor.shared.appendToTypingBuffer(char)
                                         }
